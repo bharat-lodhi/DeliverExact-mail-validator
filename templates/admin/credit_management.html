@@ -1,0 +1,267 @@
+{% extends "adminbase.html" %}
+
+{% block title %}DeliverExact - User Management{% endblock %}
+
+{% block page_title %}User Credit Management{% endblock %}
+{% block page_subtitle %}Manage all users and their Credits{% endblock %}
+
+{% block content %}
+<div class="glass rounded-xl p-4 lg:p-6 mb-6">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6">
+        <h3 class="text-xl font-semibold text-gray-800">All Users</h3>
+        <div class="flex space-x-2 mt-4 lg:mt-0">
+            <input type="text" id="searchInput" placeholder="Search users..." class="glass rounded-lg px-4 py-2 text-sm w-full lg:w-64">
+            <button id="searchButton" class="bg-cyan-600 text-white px-4 py-2 rounded-lg hover:bg-cyan-700 transition-all text-sm">
+                <i class="fas fa-search mr-2"></i>Search
+            </button>
+            <a href="#" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-all text-sm flex items-center">
+                <i class="fas fa-plus mr-2"></i>Add User
+            </a>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">User</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Email</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Join Date</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Current Credits</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Credits Used</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Last Purchase</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Status</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                <!-- User 1 -->
+                <tr class="table-row border-b border-gray-100">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                RJ
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Rahul Jain</p>
+                                <p class="text-xs text-gray-600">ID: USR001</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-gray-700">rahul@example.com</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">15 Jan 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="bg-cyan-100 text-cyan-800 text-xs font-medium px-2 py-1 rounded-full">1,250</span>
+                    </td>
+                    <td class="py-4 px-4 text-gray-600">750</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">12 Aug 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="status-active font-medium text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Active</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 hover:text-blue-800 transition-all" title="Edit Credits">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 transition-all" title="Add Credits">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                            <button class="text-yellow-600 hover:text-yellow-800 transition-all" title="Subtract Credits">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800 transition-all" title="View History">
+                                <i class="fas fa-history"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- User 2 -->
+                <tr class="table-row border-b border-gray-100">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                PK
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Priya Kumar</p>
+                                <p class="text-xs text-gray-600">ID: USR002</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-gray-700">priya@company.com</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">22 Feb 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded-full">350</span>
+                    </td>
+                    <td class="py-4 px-4 text-gray-600">1,250</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">05 Aug 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="status-trial font-medium text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Trial</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 hover:text-blue-800 transition-all" title="Edit Credits">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 transition-all" title="Add Credits">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                            <button class="text-yellow-600 hover:text-yellow-800 transition-all" title="Subtract Credits">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800 transition-all" title="View History">
+                                <i class="fas fa-history"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- User 3 -->
+                <tr class="table-row border-b border-gray-100">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                AM
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Amit Mishra</p>
+                                <p class="text-xs text-gray-600">ID: USR003</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-gray-700">amit@startup.io</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">5 Mar 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="bg-cyan-100 text-cyan-800 text-xs font-medium px-2 py-1 rounded-full">5,800</span>
+                    </td>
+                    <td class="py-4 px-4 text-gray-600">2,200</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">15 Aug 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="status-premium font-medium text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full">Premium</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 hover:text-blue-800 transition-all" title="Edit Credits">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 transition-all" title="Add Credits">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                            <button class="text-yellow-600 hover:text-yellow-800 transition-all" title="Subtract Credits">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800 transition-all" title="View History">
+                                <i class="fas fa-history"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- User 4 -->
+                <tr class="table-row">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-gray-500 to-gray-700 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                SN
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Sneha Nair</p>
+                                <p class="text-xs text-gray-600">ID: USR004</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-gray-700">sneha@domain.com</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">18 Apr 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="bg-red-100 text-red-800 text-xs font-medium px-2 py-1 rounded-full">0</span>
+                    </td>
+                    <td class="py-4 px-4 text-gray-600">1,800</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">20 Jul 2023</td>
+                    <td class="py-4 px-4">
+                        <span class="status-inactive font-medium text-xs bg-red-100 text-red-800 px-2 py-1 rounded-full">Inactive</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex space-x-2">
+                            <button class="text-blue-600 hover:text-blue-800 transition-all" title="Edit Credits">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="text-green-600 hover:text-green-800 transition-all" title="Add Credits">
+                                <i class="fas fa-plus-circle"></i>
+                            </button>
+                            <button class="text-yellow-600 hover:text-yellow-800 transition-all" title="Subtract Credits">
+                                <i class="fas fa-minus-circle"></i>
+                            </button>
+                            <button class="text-purple-600 hover:text-purple-800 transition-all" title="View History">
+                                <i class="fas fa-history"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const searchButton = document.getElementById('searchButton');
+    const userTableBody = document.getElementById('userTableBody');
+    const userRows = userTableBody.getElementsByTagName('tr');
+    
+    // Function to filter users
+    function filterUsers() {
+        const searchText = searchInput.value.toLowerCase().trim();
+        
+        for (let i = 0; i < userRows.length; i++) {
+            const row = userRows[i];
+            const name = row.querySelector('.font-medium').textContent.toLowerCase();
+            const email = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const status = row.querySelector('.status-active, .status-trial, .status-premium, .status-inactive').textContent.toLowerCase();
+            
+            if (name.includes(searchText) || email.includes(searchText) || status.includes(searchText)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    }
+    
+    // Add event listeners
+    searchButton.addEventListener('click', filterUsers);
+    searchInput.addEventListener('keyup', function(event) {
+        if (event.key === 'Enter') {
+            filterUsers();
+        }
+    });
+    
+    // Add action button functionality
+    const actionButtons = document.querySelectorAll('.actions button');
+    actionButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const action = this.title;
+            const userName = this.closest('tr').querySelector('.font-medium').textContent;
+            alert(`${action} for ${userName}`);
+        });
+    });
+});
+</script>
+{% endblock %}
+
+
+
+{% comment %} {% extends "adminbase.html" %}
+
+{% block title %}DeliverExact - User Management{% endblock %}
+
+{% block page_title %}User Credit Management{% endblock %}
+{% block page_subtitle %}Manage all users and their Credits{% endblock %}
+
+{% block content %}
+<!-- Your user management content here -->
+<div class="glass rounded-xl p-6">
+    <h3 class="text-xl font-semibold text-gray-800 mb-4">All Users</h3>
+    <!-- User management table/content -->
+</div>
+{% endblock %} {% endcomment %}

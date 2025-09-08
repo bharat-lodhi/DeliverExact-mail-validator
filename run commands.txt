@@ -1,0 +1,25 @@
+
+venv\Scripts\activate
+
+redis-server
+
+
+
+
+venv\Scripts\activate
+python manage.py runserver 8080
+
+
+venv\Scripts\activate
+celery -A email_validator worker --pool=threads -c 10 -l info
+
+
+
+celery -A email_validator worker --loglevel=info --pool=solo
+
+
+# stop previus celery worker
+celery -A email_validator purge
+
+
+10,000

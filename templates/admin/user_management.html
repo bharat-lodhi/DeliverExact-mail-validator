@@ -1,0 +1,144 @@
+{% extends "adminbase.html" %}
+
+{% block title %}DeliverExact - User Management{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage all users and their permissions{% endblock %}
+
+{% block content %}
+<div class="glass rounded-xl p-4 lg:p-6 mb-6">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6">
+           {% if messages %}
+    <div class="space-y-2 mb-4">
+        {% for message in messages %}
+        <div 
+            class="px-4 py-2 rounded-lg text-white
+            {% if message.tags == 'error' %} bg-red-500 
+            {% elif message.tags == 'success' %} bg-green-500 
+            {% else %} bg-blue-500 {% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+        <h3 class="text-xl font-semibold text-gray-800">All Users</h3>
+        <div class="flex space-x-2 mt-4 lg:mt-0">
+            <input type="text" id="searchInput" placeholder="Search users..." class="glass rounded-lg px-4 py-2 text-sm w-full lg:w-64">
+            <button id="searchButton" class="bg-cyan-600 text-white px-4 py-2 rounded-lg hover:bg-cyan-700 transition-all text-sm">
+                <i class="fas fa-search mr-2"></i>Search
+            </button>
+            <a href="/admin_deshboard/add_user/" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-all text-sm flex items-center">
+                <i class="fas fa-plus mr-2"></i>Add User
+            </a>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">User</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Email</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Join Date</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Credits Left</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Status</th>
+                    <th class="text-left py-3 px-4 text-sm font-medium text-gray-600">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                {% for user in users %}
+                <!-- User 1 -->
+                <tr class="table-row border-b border-gray-100">
+                    <td class="py-4 px-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                                RJ
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">{{ user.name }}</p>
+                                <p class="text-xs text-gray-600">{{ user.id }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-gray-700">{{ user.email }}</td>
+                    <td class="py-4 px-4 text-gray-600 text-sm">{{ user.join_date }}</td>
+                    
+                    <td class="py-4 px-4">
+                        <span class="bg-cyan-100 text-cyan-800 text-xs font-medium px-2 py-1 rounded-full">{{ user.credits_left }}</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <span class="status-active font-medium text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Active</span>
+                    </td>
+                    <td class="py-4 px-4">
+                        <div class="flex space-x-2">
+                            <a href="{% url 'edit_user' %}?user_id={{ user.id }}"><button class="text-blue-600 hover:text-blue-800 transition-all" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button></a>
+                            <a href="{% url 'login_as_user' user.id %}"><button class="text-green-600 hover:text-green-800 transition-all" title="Login as User">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </button></a>
+                            <a href="{% url 'delete_user' user.id %}"><button class="text-red-600 hover:text-red-800 transition-all" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button></a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const searchButton = document.getElementById('searchButton');
+    const userTableBody = document.getElementById('userTableBody');
+    const userRows = userTableBody.getElementsByTagName('tr');
+    
+    // Function to filter users
+    function filterUsers() {
+        const searchText = searchInput.value.toLowerCase().trim();
+        
+        for (let i = 0; i < userRows.length; i++) {
+            const row = userRows[i];
+            const name = row.querySelector('.font-medium').textContent.toLowerCase();
+            const email = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const status = row.querySelector('.status-active, .status-trial, .status-premium, .status-inactive').textContent.toLowerCase();
+            
+            if (name.includes(searchText) || email.includes(searchText) || status.includes(searchText)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    }
+    
+    // Add event listeners
+    searchButton.addEventListener('click', filterUsers);
+    searchInput.addEventListener('keyup', function(event) {
+        if (event.key === 'Enter') {
+            filterUsers();
+        }
+    });
+});
+</script>
+{% endblock %}
+
+
+
+{% comment %} {% extends "adminbase.html" %}
+
+{% block title %}DeliverExact - User Management{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage all users and their permissions{% endblock %}
+
+{% block content %}
+<!-- Your user management content here -->
+<div class="glass rounded-xl p-6">
+    <h3 class="text-xl font-semibold text-gray-800 mb-4">All Users</h3>
+    <!-- User management table/content -->
+</div>
+{% endblock %} {% endcomment %}

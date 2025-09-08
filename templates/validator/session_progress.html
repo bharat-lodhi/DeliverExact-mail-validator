@@ -1,0 +1,160 @@
+{% extends 'validator/home.html' %}
+
+{% block title %}Validation Progress - DeliverExact{% endblock %}
+
+{% block content %}
+<div class="bg-white bg-opacity-95 rounded-xl p-6 shadow-lg border border-gray-200">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-800">
+            <i class="fas fa-hourglass-half mr-2 text-cyan-600"></i>Validation Progress
+        </h2>
+        <span class="text-sm text-gray-600 font-mono">Session: {{ session_id|truncatechars:12 }}</span>
+    </div>
+
+    <div class="mb-6">
+        <div class="flex justify-between items-center mb-2">
+            <span class="text-sm text-gray-700">
+                Processed: <strong id="processed-count" class="text-cyan-600">0</strong> / 
+                <span id="total-count" class="text-gray-600">0</span> emails
+            </span>
+            <span id="status-label" class="text-sm text-gray-500">Starting...</span>
+        </div>
+        
+        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full transition-all duration-500 ease-out flex items-center justify-center">
+                <span class="text-xs text-white font-semibold" id="progress-text">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">Recent Validations</h3>
+        <div id="recent-list" class="space-y-2 max-h-60 overflow-y-auto p-2 bg-gray-50 rounded-lg">
+            <p class="text-center text-gray-500 py-4">Waiting for validation results...</p>
+        </div>
+    </div>
+
+    <div class="flex justify-end space-x-3">
+        <a id="results-link" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white font-semibold rounded-lg hover:from-cyan-600 hover:to-cyan-700 transition-all shadow-lg opacity-0 transition-opacity duration-300" style="display: none;">
+            <i class="fas fa-eye mr-2"></i>View Results
+        </a>
+        <a id="download-link" class="px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold rounded-lg hover:from-green-600 hover:to-green-700 transition-all shadow-lg opacity-0 transition-opacity duration-300" style="display: none;">
+            <i class="fas fa-download mr-2"></i>Download CSV
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const statusUrl = "{{ status_url }}";
+const resultsUrl = "{{ results_url }}";
+const downloadUrl = "{{ download_url }}";
+
+function updateUI(data){
+    const total = data.total_emails || 0;
+    const processed = data.processed_emails || 0;
+    const percent = total ? Math.round((processed / total) * 100) : 0;
+
+    document.getElementById('total-count').innerText = total;
+    document.getElementById('processed-count').innerText = processed;
+    
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    
+    progressBar.style.width = percent + '%';
+    progressText.innerText = percent + '%';
+
+    const statusLabel = document.getElementById('status-label');
+    statusLabel.innerText = data.is_complete ? 'Completed' : 'Processing...';
+    
+    if (data.is_complete) {
+        statusLabel.classList.remove('text-gray-500');
+        statusLabel.classList.add('text-green-600', 'font-semibold');
+    }
+
+    // Update recent list
+    const recent = data.recent_validations || [];
+    let html = '';
+    
+    if (recent.length === 0) {
+        html = '<p class="text-center text-gray-500 py-4">Waiting for validation results...</p>';
+    } else {
+        recent.forEach(v => {
+            let badgeClass, badgeIcon;
+            
+            if (v.status === 'valid') {
+                badgeClass = 'bg-green-100 text-green-800';
+                badgeIcon = 'fa-check-circle';
+            } else if (v.status === 'disposable') {
+                badgeClass = 'bg-yellow-100 text-yellow-800';
+                badgeIcon = 'fa-trash-alt';
+            } else if (v.status === 'role_based') {
+                badgeClass = 'bg-blue-100 text-blue-800';
+                badgeIcon = 'fa-briefcase';
+            } else {
+                badgeClass = 'bg-red-100 text-red-800';
+                badgeIcon = 'fa-times-circle';
+            }
+            
+            html += `
+                <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 hover:shadow-sm transition-shadow">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium text-gray-800 truncate">${v.email}</div>
+
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass} ml-3 flex-shrink-0">
+                        <i class="fas ${badgeIcon} mr-1"></i>${v.status}
+                    </span>
+                </div>
+            `;
+        });
+    }
+    
+    document.getElementById('recent-list').innerHTML = html;
+
+    // Show buttons when complete
+    if (data.is_complete) {
+        const resultsLink = document.getElementById('results-link');
+        const downloadLink = document.getElementById('download-link');
+        
+        resultsLink.href = resultsUrl;
+        downloadLink.href = downloadUrl;
+        
+        resultsLink.style.display = 'inline-block';
+        downloadLink.style.display = 'inline-block';
+        
+        // Fade in buttons
+        setTimeout(() => {
+            resultsLink.classList.remove('opacity-0');
+            downloadLink.classList.remove('opacity-0');
+        }, 100);
+        
+        // Optional: redirect after delay
+        setTimeout(() => {
+            // Uncomment the line below if you want auto-redirect
+            // window.location.href = resultsUrl;
+        }, 2000);
+    }
+}
+
+function poll(){
+    fetch(statusUrl)
+    .then(r => r.json())
+    .then(data => {
+        updateUI(data);
+        if (!data.is_complete) {
+            setTimeout(poll, 1500);
+        }
+    })
+    .catch(err => {
+        console.error('Polling error:', err);
+        setTimeout(poll, 3000);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function(){ 
+    poll(); 
+});
+</script>
+{% endblock %}

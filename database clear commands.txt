@@ -1,0 +1,17 @@
+python manage.py shell
+
+
+from validator.models import DisposableEmailDomain 
+DisposableEmailDomain.objects.all().delete()
+
+
+from validator.models import ValidationSession
+ValidationSession.objects.all().delete()
+
+
+from validator.models import EmailValidation
+EmailValidation.objects.all().delete()
+
+exit()
+
+

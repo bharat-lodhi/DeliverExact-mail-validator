@@ -1,0 +1,27 @@
+{% extends "adminbase.html" %}
+
+{% block title %}DeliverExact - User Management{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage all users and their permissions{% endblock %}
+
+{% block content %}
+<!-- Your user management content here -->
+
+<div class="glass rounded-xl p-6 max-w-md mx-auto mt-10 text-center">
+    <h2 class="text-xl font-bold mb-4 text-gray-800">Delete User</h2>
+    <p class="mb-4 text-gray-600">
+        Are you sure you want to delete <span class="font-semibold">{{ user.name }}</span> ({{ user.email }})?
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded">
+            Yes, Delete
+        </button>
+        <a href="{% url 'user_management' %}" class="ml-2 bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded">
+            Cancel
+        </a>
+    </form>
+</div>
+
+{% endblock %}

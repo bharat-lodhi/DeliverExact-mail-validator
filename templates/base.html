@@ -1,0 +1,652 @@
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Email Validator - Professional Email Verification{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+ 
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+    :root {
+        --primary: #2563eb;
+        --secondary: #9333ea;
+        --accent: #f43f5e;
+        --bg-light: #f9fafb;
+        --text-dark: #1f2937;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-light);
+        color: var(--text-dark);
+        margin: 0;
+        padding: 0;
+    }
+
+    nav.navbar {
+        background: white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .navbar-brand {
+        font-weight: 900;
+        color: var(--primary) !important;
+    }
+    .nav-link {
+        color: var(--text-dark) !important;
+        transition: color 0.3s ease;
+    }
+    .nav-link:hover {
+        color: var(--accent) !important;
+    }
+
+    .hero-section {
+        text-align: center;
+        padding: 80px 20px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        border-radius: 0 0 2rem 2rem;
+    }
+    .hero-section h1 {
+        font-size: 3rem;
+        font-weight: 900;
+    }
+    .hero-section p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+
+    .card-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+        padding: 0 1rem;
+    }
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, var(--accent), var(--secondary));
+        border: none;
+        border-radius: 50px;
+        padding: 12px 28px;
+        font-weight: 700;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid #d1d5db;
+        background: white;
+        color: var(--text-dark);
+        padding: 12px 16px;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .status-valid { background-color: #bbf7d0; color: #166534; }
+    .status-invalid { background-color: #fecaca; color: #991b1b; }
+    .status-disposable { background-color: #fde68a; color: #92400e; }
+    .status-role_based { background-color: #bfdbfe; color: #1e40af; }
+
+    footer.footer {
+        background: white;
+        border-top: 1px solid #e5e7eb;
+        padding: 40px 0 20px;
+        color: var(--text-dark);
+    }
+
+    .loading-spinner {
+        display: none;
+    }
+    .loading-spinner.active {
+        display: block;
+        text-align: center;
+        margin: 20px 0;
+    }
+</style>
+
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'validator:home' %}">
+                <i class="bi bi-envelope-check"></i> Email Validator
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'validator:home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'validator:single' %}">Single Email</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'validator:bulk_file' %}">Bulk Upload</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'validator:bulk_paste' %}">Bulk Paste</a>
+                    </li>
+
+                    <li class="nav-item">
+                         <a class="nav-link" href="{% url 'validator:tasks' %}">All Tasks</a>
+                    </li>
+                    
+                    <li class="nav-item">
+                         <a class="nav-link" href="{% url 'validator:logout' %}">Logout</a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Email Validator</h5>
+                    <p>Professional email verification service for businesses and developers.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>&copy; 2024 Email Validator. Built with Django.</p>
+                    <p class="small">Secure • Accurate • Fast</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html> {% endcomment %}
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DeliverExact - Email Validation Service{% endblock %}</title>
+    <meta name="description" content="DeliverExact User Dashboard – A sleek, modern, glassmorphic interface for managing email validation services. Validate single or bulk emails, track validation history, monitor credit usage, and view real-time statistics.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            color: #374151;
+        }
+        
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            color: #374151;
+        }
+        
+        .glass-white {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 1);
+            color: #1f2937;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 50%, #fff3e0 100%);
+        }
+        
+        .hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-active {
+            background: #f3f4f6 !important;
+            border-bottom: 2px solid #06b6d4;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            color: #374151 !important;
+        }
+        
+        .drag-area {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .drag-area.drag-over {
+            border-color: #06b6d4;
+            background: rgba(6, 182, 212, 0.1);
+        }
+        
+        .notification-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+        
+        .overlay.open {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .tab-button {
+                flex: 1;
+                min-width: 0;
+                padding: 0.75rem 0.5rem;
+                font-size: 0.75rem;
+            }
+            
+            .tab-button i {
+                margin-right: 0.25rem;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen gradient-bg font-sans">
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 h-full w-64 bg-white z-50 shadow-lg">
+        <div class="p-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                {% comment %} <h1 class="text-xl font-bold text-gray-800">DeliverExact</h1> {% endcomment %}
+                <div class="text-2xl font-bold gradient-text">DeliverExact</div>
+                <button onclick="toggleMobileMenu()" class="text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="p-4">
+            <div class="mb-6">
+                <div class="flex items-center space-x-3 mb-4">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2306b6d4'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='Arial' font-size='14' font-weight='bold'%3E{{ user.username|slice:":2"|upper }}{% if not user.username %}JD{% endif %}</text>%3C/svg%3E" alt="Profile" class="w-8 h-8 rounded-full">
+                    <div>
+                        <div class="text-gray-800 font-medium">
+                            {% if user.name %}
+                                {{ user.name }}
+                            {% else %}
+                                {{ user.name }}
+                            {% endif %}
+                        </div>
+                        <div class="text-gray-600 text-sm">{{ user.email }}</div>
+                    </div>
+                </div>
+                <div class="bg-gray-100 rounded-lg p-3">
+                    <div class="text-gray-700 font-semibold">
+                        <i class="fas fa-coins text-yellow-500 mr-2"></i>
+                        <span id="mobileCreditBalance">{{ user_credits|default:"2,450" }}</span> Credits
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#" class="block py-2 px-4 bg-cyan-50 text-cyan-700 rounded-lg font-medium">
+                    <i class="fas fa-home mr-3"></i>Dashboard
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-envelope mr-3"></i>Single Validation
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-upload mr-3"></i>Bulk Upload
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-paste mr-3"></i>Bulk Paste
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-history mr-3"></i>Validation History
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-credit-card mr-3"></i>Buy Credits
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-cog mr-3"></i>Settings
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-question-circle mr-3"></i>Help & Support
+                </a>
+                <a href="#" class="block py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg">
+                    <i class="fas fa-sign-out-alt mr-3"></i>Sign Out
+                </a>
+            </nav>
+        </div>
+    </div>
+    
+    <div id="overlay" class="overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Header -->
+    <header class="bg-white bg-opacity-95 backdrop-filter backdrop-blur-lg sticky top-0 z-30 shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <button class="lg:hidden text-gray-600" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-xl lg:text-2xl font-bold text-gray-800">DeliverExact</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4 lg:space-x-6">
+                    <!-- Credit Balance - Hidden on mobile, visible on desktop -->
+                    <div class="hidden md:flex bg-white bg-opacity-90 px-4 py-2 rounded-full shadow-md border border-gray-200">
+                        <span class="text-gray-700 font-semibold">
+                            <i class="fas fa-coins text-yellow-500 mr-2"></i>
+                            <span id="creditBalance">{{ user_credits|default:"2,450" }}</span> Credits
+                        </span>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button class="text-gray-600 hover:text-gray-800 transition-colors" onclick="toggleNotifications()">
+                            <i class="fas fa-bell text-xl"></i>
+                            {% if unread_notifications %}
+                            <span class="notification-dot absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                            {% endif %}
+                        </button>
+                        <div id="notificationDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 z-40">
+                            <div class="p-4">
+                                <h3 class="text-gray-800 font-semibold mb-3">Recent Notifications</h3>
+                                <div class="space-y-2">
+                                    {% for notification in recent_notifications|slice:":3" %}
+                                    <div class="text-sm text-gray-600">{{ notification.message }}</div>
+                                    {% empty %}
+                                    <div class="text-sm text-gray-600">No notifications</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="relative">
+                        <button class="flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors" onclick="toggleProfile()">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2306b6d4'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='Arial' font-size='14' font-weight='bold'%3E{{ user.username|slice:":2"|upper }}{% if not user.username %}JD{% endif %}</text>%3C/svg%3E" alt="Profile" class="w-8 h-8 rounded-full">
+                            <span class="hidden lg:block">
+                                {% if user.name %}
+                                    {{ user.name }}
+                                {% endif %}
+                            </span>
+                            <i class="fas fa-chevron-down text-xs hidden lg:block"></i>
+                        </button>
+                        <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 z-40">
+                            <div class="p-2">
+                                <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded">Profile Settings</a>
+                                <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded">Billing</a>
+                                <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded">API Keys</a>
+                                <hr class="my-2 border-gray-200">
+                                <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded">Sign Out</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Welcome Section -->
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">
+                {% block welcome_message %}
+                Welcome back, 
+                {% if user.name %}
+                    {{ user.name }}!
+                {% endif %}
+
+                {% endblock %}
+            </h2>
+            <p class="text-gray-600">{% block welcome_subtitle %}Validate emails and check your recent activity.{% endblock %}</p>
+        </div>
+
+        <!-- Validation Tabs Navigation -->
+        {% block validation_tabs %}
+        <div class="bg-white bg-opacity-95 rounded-xl p-4 lg:p-6 mb-6 shadow-lg border border-gray-200">
+            <div class="flex flex-wrap border-b border-gray-200 mb-4 lg:mb-6 overflow-x-auto">
+                <a href="#" class="tab-button px-4 lg:px-6 py-2 lg:py-3 text-gray-600 font-medium hover:bg-gray-50 rounded-t-lg transition-all {% if request.resolver_match.url_name == 'single_validation' %}tab-active{% endif %}">
+                    <i class="fas fa-envelope mr-1 lg:mr-2"></i><span class="hidden xs:inline">Single</span>
+                </a>
+                <a href="#" class="tab-button px-4 lg:px-6 py-2 lg:py-3 text-gray-600 font-medium hover:bg-gray-50 rounded-t-lg transition-all {% if request.resolver_match.url_name == 'bulk_upload' %}tab-active{% endif %}">
+                    <i class="fas fa-upload mr-1 lg:mr-2"></i><span class="hidden xs:inline">Upload</span>
+                </a>
+                <a href="#" class="tab-button px-4 lg:px-6 py-2 lg:py-3 text-gray-600 font-medium hover:bg-gray-50 rounded-t-lg transition-all {% if request.resolver_match.url_name == 'bulk_paste' %}tab-active{% endif %}">
+                    <i class="fas fa-paste mr-1 lg:mr-2"></i><span class="hidden xs:inline">Paste</span>
+                </a>
+                <a href="#" class="tab-button px-4 lg:px-6 py-2 lg:py-3 text-gray-600 font-medium hover:bg-gray-50 rounded-t-lg transition-all {% if request.resolver_match.url_name == 'history' %}tab-active{% endif %}">
+                    <i class="fas fa-list mr-1 lg:mr-2"></i><span class="hidden xs:inline">History</span>
+                </a>
+            </div>
+
+            <!-- Single Email Validation Section -->
+            {% block single_validation_section %}
+            {% endblock %}
+
+            <!-- Bulk Upload Validation Section -->
+            {% block bulk_upload_section %}
+            {% endblock %}
+
+            <!-- Bulk Paste Validation Section -->
+            {% block bulk_paste_section %}
+            {% endblock %}
+
+            <!-- Validation History Section -->
+            {% block validation_history_section %}
+            {% endblock %}
+        </div>
+        {% endblock %}
+
+        <!-- Dynamic Content Section -->
+        {% block content %}
+        <!-- Default content will be replaced by child templates -->
+        {% endblock %}
+
+        <!-- Recent Activity Section -->
+        {% comment %} <div class="bg-white bg-opacity-95 rounded-xl p-4 lg:p-6 shadow-lg border border-gray-200">
+            <div class="flex justify-between items-center mb-4 lg:mb-6">
+                <h3 class="text-lg lg:text-xl font-semibold text-gray-800">Recent Activity</h3>
+                <a href="#" class="text-cyan-600 hover:text-cyan-700 text-sm lg:text-base">View All</a>
+            </div>
+            
+            <div class="space-y-3">
+                {% for activity in recent_activities|slice:":5" %}
+                <div class="bg-gray-50 rounded-lg p-3 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas 
+                            {% if activity.status == 'valid' %}fa-check-circle text-green-500
+                            {% elif activity.status == 'invalid' %}fa-times-circle text-red-500
+                            {% elif activity.type == 'bulk' %}fa-upload text-cyan-500
+                            {% else %}fa-envelope text-gray-500
+                            {% endif %}"></i>
+                        <div>
+                            <div class="text-gray-800 text-sm lg:text-base">
+                                {% if activity.type == 'single' %}
+                                    {{ activity.email }}
+                                {% else %}
+                                    {{ activity.description }}
+                                {% endif %}
+                            </div>
+                            <div class="text-gray-500 text-xs lg:text-sm">{{ activity.timestamp|timesince }} ago</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold 
+                        {% if activity.status == 'valid' %}text-green-600
+                        {% elif activity.status == 'invalid' %}text-red-600
+                        {% else %}text-cyan-600
+                        {% endif %}">
+                        {% if activity.status == 'valid' %}VALID
+                        {% elif activity.status == 'invalid' %}INVALID
+                        {% else %}{{ activity.status|upper }}
+                        {% endif %}
+                    </span>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 text-gray-500">
+                    <i class="fas fa-inbox text-3xl mb-2"></i>
+                    <p>No recent activity</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div> {% endcomment %}
+    </main>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('overlay');
+            menu.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        // Dropdown toggles
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        function toggleProfile() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            const notificationDropdown = document.getElementById('notificationDropdown');
+            const profileDropdown = document.getElementById('profileDropdown');
+            
+            if (!event.target.closest('.relative')) {
+                notificationDropdown.classList.add('hidden');
+                profileDropdown.classList.add('hidden');
+            }
+        });
+
+        // Tab switching functionality (if tabs are used in child templates)
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('tab-active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Add active class to clicked button
+            event.target.classList.add('tab-active');
+        }
+
+        // Credit management
+        function updateCredits(change) {
+            const creditElement = document.getElementById('creditBalance');
+            const mobileCreditElement = document.getElementById('mobileCreditBalance');
+            const currentCredits = parseInt(creditElement.textContent.replace(',', ''));
+            const newCredits = Math.max(0, currentCredits + change);
+            
+            creditElement.textContent = newCredits.toLocaleString();
+            mobileCreditElement.textContent = newCredits.toLocaleString();
+            
+            // You might want to make an AJAX call here to update credits on the server
+            // updateCreditsOnServer(newCredits);
+        }
+
+        // Example function for making AJAX requests
+        function makeRequest(url, method, data, callback) {
+            const xhr = new XMLHttpRequest();
+            xhr.open(method, url, true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.setRequestHeader('X-CSRFToken', '{{ csrf_token }}');
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        callback(JSON.parse(xhr.responseText));
+                    } else {
+                        console.error('Request failed:', xhr.status);
+                    }
+                }
+            };
+            xhr.send(JSON.stringify(data));
+        }
+
+        // Initialize any page-specific functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Child templates can override this function
+            if (typeof pageInit === 'function') {
+                pageInit();
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

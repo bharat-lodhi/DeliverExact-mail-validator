@@ -1,0 +1,274 @@
+{% extends "adminbase.html" %}
+
+
+{% block title %}DeliverExact - User Management{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+{% block page_subtitle %}Manage all users and their permissions{% endblock %}
+
+{% block content %}
+<!-- Your user management content here -->
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            border-radius: 12px;
+            background: #0ea5e9;
+            color: white;
+            text-decoration: none;
+            margin-right: 20px;
+            transition: all 0.3s;
+        }
+        
+        .back-button:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+        
+        .titles {
+            flex-grow: 1;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+        
+        .page-subtitle {
+            font-size: 1.1rem;
+            color: #64748b;
+        }
+        
+        .add-user-form {
+            padding: 30px;
+        }
+        
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .full-width {
+            grid-column: span 2;
+        }
+        
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #d1d5db;
+            background: rgba(255, 255, 255, 0.51);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: #0ea5e9;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #94a3b8;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #64748b;
+            transform: translateY(-2px);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .role-hint {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        
+        .admin-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            color: #92400e;
+        }
+        
+        .admin-warning i {
+            color: #f59e0b;
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+        
+        <div class="glass add-user-form">
+            <h2 class="form-title">Update User</h2>
+            
+            <form id="userForm" method="POST">
+                {% csrf_token %}
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" value="{{ user.name }}" required placeholder="Enter full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" value="{{ user.email }}" required placeholder="Enter email address">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password </label>
+                        <input type="password" id="password" name="password" placeholder="Leave blank to keep old password">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="role">User Role *</label>
+                        <select id="role" name="role" required>
+                            <option value="user" {% if user.role == "user" %}selected{% endif %}>User</option>
+                            <option value="admin" {% if user.role == "admin" %}selected{% endif %}>Admin</option>
+                        </select>
+                        <p class="role-hint">Admins have full system access</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="credits">Initial Credits *</label>
+                        <input type="number" id="credits" name="credits" value="{{ user.credits }}" min="0" required>
+                    </div>
+                </div>
+                
+                
+                <div class="form-actions">
+                    <button type="reset" onclick="window.history.back()" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left mr-2"></i>Back
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Edit User
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const userForm = document.getElementById('userForm');
+            
+            // Form validation
+            userForm.addEventListener('submit', function(e) {
+
+                const email = document.getElementById('email').value;
+                
+                
+                // Basic email validation
+                if (!isValidEmail(email)) {
+                    e.preventDefault();
+                    alert('Please enter a valid email address.');
+                    return false;
+                }
+                
+                // If everything is valid, form will submit
+            });
+            
+            // Email validation function
+            function isValidEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+            
+            // Dynamic credit validation based on role
+            const roleSelect = document.getElementById('role');
+            const creditsInput = document.getElementById('credits');
+            
+            roleSelect.addEventListener('change', function() {
+                if (this.value === 'admin') {
+                    creditsInput.value = '1000';
+                } else {
+                    creditsInput.value = '200';
+                }
+            });
+        });
+    </script>
+
+{% endblock %}

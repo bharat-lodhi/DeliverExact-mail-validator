@@ -1,0 +1,219 @@
+{% extends "adminbase.html" %}
+
+{% block title %}DeliverExact - Dashboard{% endblock %}
+
+{% block page_title %}Dashboard Overview{% endblock %}
+{% block page_subtitle %}Welcome back! Here's what's happening with your email validation service.{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+{% if messages %}
+    <div class="space-y-2 mb-4">
+        {% for message in messages %}
+        <div 
+            class="px-4 py-2 rounded-lg text-white
+            {% if message.tags == 'error' %} bg-red-500 
+            {% elif message.tags == 'success' %} bg-green-500 
+            {% else %} bg-blue-500 {% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6 lg:mb-8">
+    <div class="glass rounded-xl p-4 lg:p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs lg:text-sm text-gray-600 mb-1">Total Users</p>
+                <p class="text-xl lg:text-2xl font-bold text-gray-800">{{ users_count }}</p>
+                <p class="text-xs lg:text-sm text-green-600 mt-1">
+                    <i class="fas fa-arrow-up"></i> 12.5% increase
+                </p>
+            </div>
+            <div class="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-r from-cyan-500 to-cyan-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-users text-white text-sm lg:text-base"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass rounded-xl p-4 lg:p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs lg:text-sm text-gray-600 mb-1">Today's Sessions</p>
+                <p class="text-xl lg:text-2xl font-bold text-gray-800">{{ total_sessions }}</p>
+                <p class="text-xs lg:text-sm text-green-600 mt-1">
+                    <i class="fas fa-arrow-up"></i> +8% from yesterday
+                </p>
+            </div>
+            <div class="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-envelope-check text-white text-sm lg:text-base"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass rounded-xl p-4 lg:p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs lg:text-sm text-gray-600 mb-1">Today's Emails Validated</p>
+                <p class="text-xl lg:text-2xl font-bold text-gray-800">{{ total_emails }}</p>
+                <p class="text-xs lg:text-sm text-green-600 mt-1">
+                    <i class="fas fa-arrow-up"></i> +8% from yesterday
+                </p>
+            </div>
+            <div class="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-envelope-check text-white text-sm lg:text-base"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass rounded-xl p-4 lg:p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs lg:text-sm text-gray-600 mb-1">Credit used Today</p>
+                <p class="text-xl lg:text-2xl font-bold text-gray-800">{{ percent_used_today }}%</p>
+                <p class="text-xs lg:text-sm text-green-600 mt-1">
+                    <i class="fas fa-arrow-up"></i> +15% from last month
+                </p>
+            </div>
+            <div class="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-dollar-sign text-white text-sm lg:text-base"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass rounded-xl p-4 lg:p-6 stat-card">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-xs lg:text-sm text-gray-600 mb-1">Invalid/Unknown</p>
+                <p class="text-xl lg:text-2xl font-bold text-gray-800">{{ invalid_percent }}%</p>
+                <p class="text-xs lg:text-sm text-red-600 mt-1">
+                    <i class="fas fa-arrow-down"></i> -0.3% from last week
+                </p>
+            </div>
+            <div class="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-r from-red-500 to-red-600 rounded-lg flex items-center justify-center">
+                <i class="fas fa-exclamation-triangle text-white text-sm lg:text-base"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+    <!-- User Management Section -->
+    <div class="lg:col-span-2">
+        <div class="glass rounded-xl p-4 lg:p-6 mb-6 lg:mb-8">
+            <div class="flex justify-between items-center mb-4 lg:mb-6">
+                        <h3 class="text-lg lg:text-xl font-semibold text-gray-800">Recent Users</h3>
+                        <a href="/admin_deshboard/user_management/" class="text-cyan-600 hover:text-cyan-700 text-xs lg:text-sm font-medium">View All</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">Name</th>
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">Credits</th>
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">Joined</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for u in recent_users %}
+                <tr class="border-b border-gray-100">
+                    <td class="py-2 lg:py-3 px-2 lg:px-4 text-gray-800 text-xs lg:text-sm">
+                        {{ u.name }}
+                    </td>
+                    <td class="py-2 lg:py-3 px-2 lg:px-4 text-gray-600 text-xs lg:text-sm">
+                        {{ u.credits }}
+                    </td>
+                    <td class="py-2 lg:py-3 px-2 lg:px-4 text-gray-500 text-xs lg:text-sm">
+                        {{ u.time_ago }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="py-4 text-center text-gray-500 text-sm">No recent users found</td>
+                </tr>
+                {% endfor %}
+
+
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent session -->
+        <div class="glass rounded-xl p-4 lg:p-6 mt-6">
+    <div class="flex justify-between items-center mb-4 lg:mb-6">
+        <h3 class="text-lg lg:text-xl font-semibold text-gray-800">Recent Sessions</h3>
+        <a href="#" class="text-cyan-600 hover:text-cyan-700 text-xs lg:text-sm font-medium">View All</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-200">
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">User</th>
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">Session Type</th>
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">Status</th>
+                    <th class="text-left py-2 lg:py-3 px-2 lg:px-4 text-xs lg:text-sm font-medium text-gray-600">Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent_sessions %}
+                <tr class="border-b border-gray-100">
+                    <td class="py-2 lg:py-3 px-2 lg:px-4 text-gray-800 text-xs lg:text-sm">
+                        {{ s.user.name }}
+                    </td>
+                    <td class="py-2 lg:py-3 px-2 lg:px-4 text-gray-600 text-xs lg:text-sm">
+                        {{ s.session_type|title }}
+                    </td>
+                    <td class="py-2 lg:py-3 px-2 lg:px-4">
+                        {% if s.completion_status == "Complete" %}
+                            <span class="px-2 py-1 text-green-700 bg-green-100 rounded-full text-xs lg:text-sm font-medium">
+                                <i class="fas fa-check-circle mr-1"></i> Complete
+                            </span>
+                        {% else %}
+                            <span class="px-2 py-1 text-yellow-700 bg-yellow-100 rounded-full text-xs lg:text-sm font-medium">
+                                <i class="fas fa-clock mr-1"></i> Pending
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="py-2 lg:py-3 px-2 lg:px-4 text-gray-600 text-xs lg:text-sm">
+                        {{ s.time_ago }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="py-4 text-center text-gray-500 text-sm">No recent sessions found</td>
+                </tr>
+                {% endfor %}
+                        
+                       
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="space-y-6 lg:space-y-8">
+       
+        <!-- Quick Actions -->
+        <div class="glass rounded-xl p-4 lg:p-6">
+            <h3 class="text-lg lg:text-xl font-semibold text-gray-800 mb-4 lg:mb-6">Quick Actions</h3>
+            <div class="space-y-2 lg:space-y-3">
+                <a href="/admin_deshboard/add_user/"><button class="w-full bg-gradient-to-r from-cyan-500 to-cyan-600 text-white py-2 lg:py-3 px-4 rounded-lg hover:from-cyan-600 hover:to-cyan-700 transition-all text-sm lg:text-base">
+                    <i class="fas fa-plus mr-2"></i>Add New User
+                </button></a>
+                <button class="w-full bg-gradient-to-r from-purple-500 to-purple-600 text-white py-2 lg:py-3 px-4 rounded-lg hover:from-purple-600 hover:to-purple-700 transition-all text-sm lg:text-base">
+                    <i class="fas fa-upload mr-2"></i>Credit Management
+                </button>
+                <button class="w-full glass border-2 border-cyan-500 text-cyan-600 py-2 lg:py-3 px-4 rounded-lg hover:bg-cyan-50 transition-all text-sm lg:text-base">
+                    <i class="fas fa-download mr-2"></i>Profile
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

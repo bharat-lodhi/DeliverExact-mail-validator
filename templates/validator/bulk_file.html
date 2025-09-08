@@ -1,0 +1,302 @@
+{% extends "validator/home.html" %}
+{% comment %} {% extends 'base.html' %} {% endcomment %}
+
+{% comment %} {% block title %}Bulk File Upload - Email Validator{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Bulk Email Validation - File Upload</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted text-center mb-4">Upload a CSV or Excel file containing email addresses for bulk validation</p>
+                    
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="{{ form.file.id_for_label }}" class="form-label fw-semibold">
+                                Choose File (CSV or Excel)
+                            </label>
+                            {{ form.file }}
+                            {% if form.file.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.file.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.file.help_text }}</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cloud-upload me-2"></i>Upload and Validate
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Processing...</span>
+                        </div>
+                        <p class="mt-2">Processing your file...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Format Guidelines -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-file-text me-2"></i>File Format Requirements</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="text-primary">Supported Formats:</h6>
+                            <ul>
+                                <li>CSV files (.csv)</li>
+                                <li>Excel files (.xlsx)</li>
+                            </ul>
+                            
+                            <h6 class="text-primary mt-3">File Structure:</h6>
+                            <ul>
+                                <li>First column should contain email addresses</li>
+                                <li>Column header can be "email", "Email", "mail", etc.</li>
+                                <li>If no email column found, first column will be used</li>
+                                <li>Maximum 1,000 emails per file</li>
+                                <li>Maximum file size: 10MB</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-file-earmark-code me-2"></i>Example File Structure</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="text-primary">CSV Example:</h6>
+                            <pre class="bg-light p-3 rounded"><code>email
+john@example.com
+jane@company.org
+admin@website.net</code></pre>
+                            
+                            <h6 class="text-primary mt-3">Excel Example:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Email</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>john@example.com</td></tr>
+                                        <tr><td>jane@company.org</td></tr>
+                                        <tr><td>admin@website.net</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="text-center mt-4">
+                <a href="{% url 'validator:home' %}" class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-house me-2"></i>Back to Home
+                </a>
+                <a href="{% url 'validator:single' %}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-envelope-check me-2"></i>Single Email
+                </a>
+                <a href="{% url 'validator:bulk_paste' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-clipboard-data me-2"></i>Bulk Paste
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function() {
+    document.getElementById('loadingSpinner').style.display = 'block';
+});
+
+// File input change handler to show file info
+document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const fileSize = (file.size / 1024 / 1024).toFixed(2);
+        const fileInfo = document.createElement('div');
+        fileInfo.className = 'alert alert-info mt-2';
+        fileInfo.innerHTML = `
+            <i class="bi bi-info-circle me-2"></i>
+            Selected: <strong>${file.name}</strong> (${fileSize} MB)
+        `;
+        
+        // Remove any existing file info
+        const existingInfo = document.querySelector('.alert-info');
+        if (existingInfo) {
+            existingInfo.remove();
+        }
+        
+        // Add new file info
+        e.target.parentNode.appendChild(fileInfo);
+    }
+});
+</script>
+{% endblock %} {% endcomment %}
+
+
+
+
+
+
+
+
+
+
+
+{% comment %} {% extends "validator/home.html" %} {% endcomment %}
+
+{% block title %}Bulk Upload - DeliverExact{% endblock %}
+
+{% block welcome_message %}Bulk Email Validation{% endblock %}
+
+{% block welcome_subtitle %}Upload a CSV or Excel file with multiple email addresses{% endblock %}
+
+{% block bulk_upload_section %}
+<div>
+    <h3 class="text-lg lg:text-xl font-semibold text-gray-800 mb-4">Bulk Upload Validation</h3>
+    
+    {% if messages %}
+    <div class="mt-4">
+        {% for message in messages %}
+        <div class="p-3 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <br>
+    
+    <form method="post" action="{% url 'validator:bulk_file' %}" enctype="multipart/form-data" id="uploadForm">
+        {% csrf_token %}
+        
+        <div class="drag-area bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-6 lg:p-8 text-center mb-4" id="dragArea">
+            <i class="fas fa-cloud-upload-alt text-3xl lg:text-4xl text-gray-400 mb-3 lg:mb-4"></i>
+            <p class="text-gray-700 text-base lg:text-lg mb-2">Drag & drop your CSV or Excel file here</p>
+            <p class="text-gray-500 text-sm lg:text-base mb-4">or click to browse files</p>
+            <input type="file" name="file" id="fileInput" accept=".csv,.xlsx" class="hidden" required>
+            <button type="button" onclick="document.getElementById('fileInput').click()" class="px-4 lg:px-6 py-2 bg-white text-gray-700 rounded-lg hover:bg-gray-100 transition-all border border-gray-300 shadow-sm text-sm lg:text-base">
+                Choose File
+            </button>
+        </div>
+        
+        <div id="fileInfo" class="hidden mb-4 p-3 bg-gray-50 rounded-lg">
+            <div class="flex justify-between items-center">
+                <span class="text-gray-700" id="fileName"></span>
+                <button type="button" onclick="clearFile()" class="text-red-500 hover:text-red-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="text-sm text-gray-500 mt-1" id="fileSize"></div>
+        </div>
+        
+        <button type="submit" class="w-full px-4 lg:px-6 py-3 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-semibold rounded-lg hover:from-cyan-600 hover:to-purple-700 transition-all shadow-lg">
+            <i class="fas fa-check-double mr-2"></i>Validate Uploaded Emails
+        </button>
+    </form>
+
+    <br>
+        <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+        <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-info-circle mr-2"></i>File Requirements</h4>
+        <ul class="text-sm text-blue-700 list-disc list-inside space-y-1">
+            <li>CSV or Excel format (max 10MB)</li>
+            <li>One of the first five fields should be named 'email'</li>
+            <li>Maximum 10000 emails per file</li>
+            <li>Cost: 1 credit per email address</li>
+        </ul>
+    </div>
+    
+
+</div>
+{% endblock %}
+
+
+{% block features %}{% endblock %}
+{% block recent_activity %}{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    function pageInit() {
+        console.log("Bulk upload page initialized");
+        
+        const dragArea = document.getElementById('dragArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const form = document.getElementById('uploadForm');
+        
+        // Drag and drop functionality
+        dragArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            dragArea.classList.add('drag-over');
+        });
+        
+        dragArea.addEventListener('dragleave', function() {
+            dragArea.classList.remove('drag-over');
+        });
+        
+        dragArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dragArea.classList.remove('drag-over');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                updateFileInfo();
+            }
+        });
+        
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files.length) {
+                updateFileInfo();
+            }
+        });
+        
+        function updateFileInfo() {
+            const file = fileInput.files[0];
+            fileName.textContent = file.name;
+            
+            // Format file size
+            const size = file.size;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(size) / Math.log(1024));
+            fileSize.textContent = Math.round(size / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+            
+            fileInfo.classList.remove('hidden');
+        }
+        
+        function clearFile() {
+            fileInput.value = '';
+            fileInfo.classList.add('hidden');
+        }
+        
+        // Form validation
+        form.addEventListener('submit', function(e) {
+            if (!fileInput.files.length) {
+                e.preventDefault();
+                alert('Please select a file to upload');
+            }
+        });
+    }
+</script>
+{% endblock %}

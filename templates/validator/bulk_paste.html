@@ -1,0 +1,283 @@
+{% extends "validator/home.html" %}
+
+{% comment %} {% extends 'base.html' %}
+
+{% block title %}Bulk Paste Validation - Email Validator{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0"><i class="bi bi-clipboard-data me-2"></i>Bulk Email Validation - Paste Text</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted text-center mb-4">Paste multiple email addresses for bulk validation</p>
+                    
+                    <form method="post" id="pasteForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="{{ form.emails.id_for_label }}" class="form-label fw-semibold">
+                                Email Addresses
+                            </label>
+                            {{ form.emails }}
+                            {% if form.emails.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.emails.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">{{ form.emails.help_text }}</div>
+                            
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    You can separate emails with new lines, commas, or spaces. Maximum 1,000 emails.
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="clearBtn">
+                                    <i class="bi bi-x-circle me-2"></i>Clear All
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-outline-info btn-sm w-100" id="sampleBtn">
+                                    <i class="bi bi-clipboard me-2"></i>Load Sample
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-search me-2"></i>Validate Emails
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Processing...</span>
+                        </div>
+                        <p class="mt-2">Processing your emails...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Format Examples -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Supported Formats</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="text-primary">Line-separated:</h6>
+                            <pre class="bg-light p-3 rounded small"><code>john@example.com
+jane@company.org
+admin@website.net</code></pre>
+                            
+                            <h6 class="text-primary mt-3">Comma-separated:</h6>
+                            <pre class="bg-light p-3 rounded small"><code>john@example.com, jane@company.org, admin@website.net</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-shield-check me-2"></i>Validation Features</h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Automatic email extraction</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Duplicate removal</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Format validation</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>MX record verification</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>SMTP validation</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Disposable detection</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Role-based detection</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="text-center mt-4">
+                <a href="{% url 'validator:home' %}" class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-house me-2"></i>Back to Home
+                </a>
+                <a href="{% url 'validator:single' %}" class="btn btn-outline-primary me-2">
+                    <i class="bi bi-envelope-check me-2"></i>Single Email
+                </a>
+                <a href="{% url 'validator:bulk_file' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>Bulk Upload
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('pasteForm').addEventListener('submit', function() {
+    document.getElementById('loadingSpinner').style.display = 'block';
+});
+
+// Clear button handler
+document.getElementById('clearBtn').addEventListener('click', function() {
+    document.getElementById('id_emails').value = '';
+});
+
+// Sample button handler
+document.getElementById('sampleBtn').addEventListener('click', function() {
+    const sampleEmails = `john.doe@gmail.com
+jane.smith@yahoo.com
+admin@example.com
+support@company.org
+test@disposable-email.com
+info@business.net`;
+    
+    document.getElementById('id_emails').value = sampleEmails;
+});
+
+// Real-time email counter
+const textarea = document.getElementById('id_emails');
+const counter = document.createElement('div');
+counter.className = 'text-muted small mt-2';
+counter.innerHTML = '<i class="bi bi-envelope me-1"></i>0 emails detected';
+textarea.parentNode.appendChild(counter);
+
+textarea.addEventListener('input', function() {
+    const text = this.value.trim();
+    if (text) {
+        const emails = text.split(/[,\s\n\r]+/).filter(email => {
+            const pattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return pattern.test(email.trim());
+        });
+        
+        const uniqueEmails = [...new Set(emails)];
+        counter.innerHTML = `<i class="bi bi-envelope me-1"></i>${uniqueEmails.length} emails detected`;
+        
+        if (uniqueEmails.length > 1000) {
+            counter.className = 'text-danger small mt-2';
+            counter.innerHTML = `<i class="bi bi-exclamation-triangle me-1"></i>${uniqueEmails.length} emails detected (max 1,000 allowed)`;
+        } else {
+            counter.className = 'text-muted small mt-2';
+        }
+    } else {
+        counter.innerHTML = '<i class="bi bi-envelope me-1"></i>0 emails detected';
+        counter.className = 'text-muted small mt-2';
+    }
+});
+</script>
+{% endblock %} {% endcomment %}
+
+
+
+
+
+
+
+{% comment %} {% extends "validator/home.html" %} {% endcomment %}
+
+{% block title %}Bulk Paste - DeliverExact{% endblock %}
+
+{% block welcome_message %}Bulk Paste Validation{% endblock %}
+
+{% block welcome_subtitle %}Paste multiple email addresses for validation{% endblock %}
+
+{% block bulk_paste_section %}
+<div>
+    <h3 class="text-lg lg:text-xl font-semibold text-gray-800 mb-4">Bulk Paste Validation</h3>
+    
+        {% if messages %}
+    <div class="mt-4">
+        {% for message in messages %}
+        <div class="p-3 rounded-lg {% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-green-100 text-green-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <br>
+    
+    <form method="post" action="{% url 'validator:bulk_paste' %}">
+        {% csrf_token %}
+        
+        <textarea name="emails" id="bulkEmails" placeholder="Paste email addresses here (one per line or comma/space separated)..." 
+                  class="w-full h-40 px-4 py-3 bg-white rounded-lg text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 resize-none border border-gray-200 shadow-sm" required>{% if emails %}{{ emails }}{% endif %}</textarea>
+        
+        <div class="flex justify-between items-center mt-4 mb-4">
+            <span class="text-gray-600 text-sm">
+                <span id="emailCount">0</span> emails detected
+            </span>
+            <span class="text-gray-600 text-sm">
+                <span id="creditCost">0</span> credits required
+            </span>
+        </div>
+        
+        <button type="submit" class="w-full px-4 lg:px-6 py-3 bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-semibold rounded-lg hover:from-cyan-600 hover:to-purple-700 transition-all shadow-lg">
+            <i class="fas fa-check-double mr-2"></i>Validate All Emails
+        </button>
+    </form>
+
+    <br>
+    <div class="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+        <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-info-circle mr-2"></i>Format Instructions</h4>
+        <ul class="text-sm text-blue-700 list-disc list-inside space-y-1">
+            <li>Enter one email address per line</li>
+            <li>Maximum 1000 emails per validation</li>
+            <li>Cost: 1 credit per email address</li>
+        </ul>
+    </div>
+    
+
+</div>
+{% endblock %}
+
+
+{% block features %}{% endblock %}
+{% block recent_activity %}{% endblock %}
+
+{% block extra_js %}
+<script>
+    function pageInit() {
+        console.log("Bulk paste page initialized");
+        
+        const textarea = document.getElementById('bulkEmails');
+        const countElement = document.getElementById('emailCount');
+        const costElement = document.getElementById('creditCost');
+        
+        function updateEmailCount() {
+            const text = textarea.value.trim();
+            if (!text) {
+                countElement.textContent = '0';
+                costElement.textContent = '0';
+                return;
+            }
+            
+            // Split by various delimiters
+            const emails = text.split(/[,\s\n\r]+/).filter(email => email.trim());
+            const uniqueEmails = [...new Set(emails)]; // Remove duplicates
+            
+            countElement.textContent = uniqueEmails.length;
+            costElement.textContent = uniqueEmails.length;
+        }
+        
+        textarea.addEventListener('input', updateEmailCount);
+        
+        // Initial count
+        updateEmailCount();
+        
+        // Focus on textarea when page loads
+        textarea.focus();
+    }
+</script>
+{% endblock %}

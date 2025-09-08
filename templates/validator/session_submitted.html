@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Started - DeliverExact</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 50%, #fff3e0 100%);
+            min-height: 100vh;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="gradient-bg font-sans min-h-screen flex items-center justify-center p-4">
+    <div class="glass rounded-xl p-6 lg:p-8 shadow-lg border border-gray-200 max-w-md w-full">
+        <div class="text-center mb-6">
+            <i class="fas fa-hourglass-start text-4xl text-cyan-600 mb-3"></i>
+            <h2 class="text-2xl font-bold text-gray-800">Bulk Processing Started</h2>
+        </div>
+        
+        <div class="mb-6">
+            <p class="text-gray-700 mb-2">Session ID:</p>
+            <div class="bg-gray-100 p-3 rounded-lg font-mono text-sm text-gray-800 break-all">
+                <span id="session-id">{{ session_id }}</span>
+            </div>
+        </div>
+        
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-sm text-gray-700">Progress:</span>
+                <span id="progress-text" class="text-sm font-medium text-cyan-600">0 / 0</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-purple-600 rounded-full progress-bar" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <div id="recent" class="bg-gray-50 rounded-lg p-4 mb-6 max-h-40 overflow-y-auto">
+            <h4 class="font-semibold text-gray-800 mb-2">Recent validations</h4>
+            <ul id="recent-list" class="text-sm text-gray-600 space-y-1">
+                <li class="text-center text-gray-500">Waiting for results...</li>
+            </ul>
+        </div>
+        
+        <div class="text-center">
+            <p class="text-sm text-gray-600 mb-3">You will be automatically redirected when complete</p>
+            <div class="flex justify-center space-x-3">
+                <a href="{{ redirect_results_url }}" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-all">
+                    View Results
+                </a>
+                <a href="/validator/" class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-all">
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const sessionId = "{{ session_id }}";
+    const url = "/validator/session-status/" + sessionId + "/";
+    const resultsUrl = "{{ redirect_results_url }}";
+    
+    function updateProgress(processed, total) {
+        const percent = total > 0 ? Math.round((processed / total) * 100) : 0;
+        document.getElementById('progress-text').innerText = `${processed} / ${total}`;
+        document.getElementById('progress-bar').style.width = `${percent}%`;
+    }
+    
+    function updateRecentValidations(validations) {
+        const recentList = document.getElementById('recent-list');
+        
+        if (validations.length === 0) {
+            recentList.innerHTML = '<li class="text-center text-gray-500">Waiting for results...</li>';
+            return;
+        }
+        
+        let html = '';
+        validations.forEach(v => {
+            let statusClass = 'text-gray-600';
+            if (v.status === 'valid') statusClass = 'text-green-600';
+            else if (v.status === 'invalid') statusClass = 'text-red-600';
+            
+            html += `<li class="truncate"><span class="font-medium ${statusClass}">${v.email}</span> — ${v.status}`;
+            if (v.reason) html += ` <span class="text-gray-500">(${v.reason})</span>`;
+            html += '</li>';
+        });
+        recentList.innerHTML = html;
+    }
+    
+    function pollSession() { 
+        fetch(url)
+        .then(r => r.json())
+        .then(data => {
+            updateProgress(data.processed_emails, data.total_emails);
+            updateRecentValidations(data.recent_validations || []);
+            
+            if (!data.is_complete) {
+                setTimeout(pollSession, 1500);
+            } else {
+                // Add completion indicator
+                document.getElementById('progress-text').classList.add('text-green-600', 'font-bold');
+                document.getElementById('progress-text').innerText = 'Complete! Redirecting...';
+                
+                setTimeout(() => {
+                    window.location.href = resultsUrl;
+                }, 800);
+            }
+        })
+        .catch(e => {
+            console.error('Polling error:', e);
+            document.getElementById('progress-text').innerText = 'Connection error, retrying...';
+            setTimeout(pollSession, 3000);
+        });
+    }
+    
+    // Start polling when page loads
+    document.addEventListener('DOMContentLoaded', pollSession);
+    </script>
+</body>
+</html>
+
+
+
+
+{% comment %} <!doctype html>
+<html><head><meta charset="utf-8"><title>Session started</title></head><body>
+<h2>Bulk processing started</h2>
+<p>Session ID: <span id="session-id">{{ session_id }}</span></p>
+<div id="progress">0 / 0</div>
+<div id="recent"></div>
+<script>
+const sessionId = "{{ session_id }}";
+const url = "/validator/session-status/" + sessionId + "/";
+function pollSession(){ fetch(url).then(r=>r.json()).then(data=>{
+document.getElementById('progress').innerText = data.processed_emails + " / " + data.total_emails;
+let html = '<h4>Recent validations</h4><ul>';
+data.recent_validations.forEach(v=>{ html += `<li>${v.email} — ${v.status} (${v.reason||''})</li>`; });
+html += '</ul>'; document.getElementById('recent').innerHTML = html;
+if(!data.is_complete){ setTimeout(pollSession,1500); } else { setTimeout(()=>{ window.location.href = "{{ redirect_results_url }}"; }, 800); }
+}).catch(e=>{console.error(e); setTimeout(pollSession,3000);}); }
+pollSession();
+</script>
+</body></html> {% endcomment %}

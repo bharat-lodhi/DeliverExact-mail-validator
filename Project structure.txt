@@ -1,0 +1,42 @@
+project/
+│
+├── db.sqlite3                ← SQLite database (local dev data)
+├── manage.py                  ← Django project runner
+│
+├── admin_deshboard/                   ← Landing app
+│   ├── migrations/
+│   ├── static/                ← Static files for landing
+│   ├── templates/admin/     ← Landing page templates
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   └── views.py
+├── landing/                   ← Landing app
+│   ├── migrations/
+│   ├── static/                ← Static files for landing
+│   ├── templates/landing/     ← Landing page templates
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   └── views.py
+│
+├── email_validator/                   ← Main project settings
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── settings.py            ← Installed apps, DB, Templates config
+│   ├── urls.py                ← Root URLs (landing + validator include here)
+│   └── wsgi.py
+│
+└── validator/                 ← Validator app (main app logic)
+    ├── migrations/
+    ├── templates/validator/   ← Templates for validator
+    ├── admin.py
+    ├── apps.py
+    ├── models.py              ← Email validation models
+    ├── services.py            ← Core logic for email validation (DNS, SMTP, etc.)
+    ├── tasks.py               ← Celery tasks (async validation)
+    ├── tests.py
+    ├── urls.py                ← Validator URLs
+    └── views.py
